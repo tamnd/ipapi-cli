@@ -2,7 +2,6 @@ package ipapi
 
 import (
 	"context"
-	"strings"
 	"time"
 
 	"github.com/tamnd/any-cli/kit"
@@ -56,7 +55,7 @@ func (Domain) Register(app *kit.App) {
 		Name:    "batch",
 		Group:   "read",
 		Summary: "Look up geolocation data for multiple IPs in a single batch request",
-		Args:    []kit.Arg{{Name: "ips", Help: "comma-separated IPv4 or IPv6 addresses"}},
+		Args:    []kit.Arg{{Name: "ips", Help: "one or more IPv4 or IPv6 addresses", Variadic: true}},
 	}, batchOp)
 }
 
@@ -87,7 +86,7 @@ type lookupInput struct {
 }
 
 type batchInput struct {
-	IPs    string        `kit:"arg" help:"comma-separated IP addresses"`
+	IPs    []string      `kit:"arg,variadic" help:"one or more IPv4 or IPv6 addresses"`
 	Delay  time.Duration `kit:"flag,inherit" help:"minimum spacing between requests"`
 	Client *Client       `kit:"inject"`
 }
@@ -103,17 +102,10 @@ func lookupOp(ctx context.Context, in lookupInput, emit func(IPInfo) error) erro
 }
 
 func batchOp(ctx context.Context, in batchInput, emit func(IPInfo) error) error {
-	parts := strings.Split(in.IPs, ",")
-	ips := make([]string, 0, len(parts))
-	for _, p := range parts {
-		if s := strings.TrimSpace(p); s != "" {
-			ips = append(ips, s)
-		}
-	}
-	if len(ips) == 0 {
+	if len(in.IPs) == 0 {
 		return errs.Usage("at least one IP address is required")
 	}
-	results, err := in.Client.Batch(ctx, ips)
+	results, err := in.Client.Batch(ctx, in.IPs)
 	if err != nil {
 		return mapErr(err)
 	}
