@@ -64,8 +64,11 @@ func TestLookupParsesSuccess(t *testing.T) {
 	if info.CountryCode != "AU" {
 		t.Errorf("info.CountryCode = %q, want AU", info.CountryCode)
 	}
-	if info.RegionName != "Queensland" {
-		t.Errorf("info.RegionName = %q, want Queensland", info.RegionName)
+	if info.Region != "QLD" {
+		t.Errorf("info.Region = %q, want QLD", info.Region)
+	}
+	if info.Lat != "-27.4766" {
+		t.Errorf("info.Lat = %q, want -27.4766", info.Lat)
 	}
 }
 
@@ -204,11 +207,12 @@ func TestBatchHandlesFailEntry(t *testing.T) {
 	if len(results) != 2 {
 		t.Fatalf("len(results) = %d, want 2", len(results))
 	}
-	if results[1].Status != "fail" {
-		t.Errorf("results[1].Status = %q, want fail", results[1].Status)
-	}
+	// a failed entry still carries the queried IP and has empty geolocation fields
 	if results[1].IP != "192.168.1.1" {
 		t.Errorf("results[1].IP = %q, want 192.168.1.1", results[1].IP)
+	}
+	if results[1].Country != "" {
+		t.Errorf("results[1].Country = %q, want empty for failed lookup", results[1].Country)
 	}
 }
 

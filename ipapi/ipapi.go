@@ -83,22 +83,7 @@ func (c *Client) Lookup(ctx context.Context, ip string) (IPInfo, error) {
 	if raw.Status == "fail" {
 		return IPInfo{}, fmt.Errorf("ip-api: %s", raw.Message)
 	}
-	return IPInfo{
-		IP:          raw.Query,
-		Status:      raw.Status,
-		Country:     raw.Country,
-		CountryCode: raw.CountryCode,
-		Region:      raw.Region,
-		RegionName:  raw.RegionName,
-		City:        raw.City,
-		ZIP:         raw.Zip,
-		Lat:         raw.Lat,
-		Lon:         raw.Lon,
-		Timezone:    raw.Timezone,
-		ISP:         raw.ISP,
-		Org:         raw.Org,
-		AS:          raw.As,
-	}, nil
+	return rawToIPInfo(raw), nil
 }
 
 // Batch fetches geolocation data for a slice of IP addresses in one POST request.
@@ -127,25 +112,10 @@ func (c *Client) Batch(ctx context.Context, ips []string) ([]IPInfo, error) {
 	for _, raw := range raws {
 		if raw.Status == "fail" {
 			// include a minimal entry so callers can see which IP failed
-			results = append(results, IPInfo{IP: raw.Query, Status: "fail"})
+			results = append(results, IPInfo{IP: raw.Query})
 			continue
 		}
-		results = append(results, IPInfo{
-			IP:          raw.Query,
-			Status:      raw.Status,
-			Country:     raw.Country,
-			CountryCode: raw.CountryCode,
-			Region:      raw.Region,
-			RegionName:  raw.RegionName,
-			City:        raw.City,
-			ZIP:         raw.Zip,
-			Lat:         raw.Lat,
-			Lon:         raw.Lon,
-			Timezone:    raw.Timezone,
-			ISP:         raw.ISP,
-			Org:         raw.Org,
-			AS:          raw.As,
-		})
+		results = append(results, rawToIPInfo(raw))
 	}
 	return results, nil
 }
