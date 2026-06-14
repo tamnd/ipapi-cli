@@ -112,7 +112,7 @@ func (c *Client) Batch(ctx context.Context, ips []string) ([]IPInfo, error) {
 	for _, raw := range raws {
 		if raw.Status == "fail" {
 			// include a minimal entry so callers can see which IP failed
-			results = append(results, IPInfo{IP: raw.Query})
+			results = append(results, IPInfo{Query: raw.Query, Status: "fail"})
 			continue
 		}
 		results = append(results, rawToIPInfo(raw))

@@ -52,8 +52,8 @@ func TestLookupParsesSuccess(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if info.IP != "1.1.1.1" {
-		t.Errorf("info.IP = %q, want 1.1.1.1", info.IP)
+	if info.Query != "1.1.1.1" {
+		t.Errorf("info.Query = %q, want 1.1.1.1", info.Query)
 	}
 	if info.City != "South Brisbane" {
 		t.Errorf("info.City = %q, want South Brisbane", info.City)
@@ -64,11 +64,17 @@ func TestLookupParsesSuccess(t *testing.T) {
 	if info.CountryCode != "AU" {
 		t.Errorf("info.CountryCode = %q, want AU", info.CountryCode)
 	}
-	if info.Region != "QLD" {
-		t.Errorf("info.Region = %q, want QLD", info.Region)
+	if info.RegionName != "Queensland" {
+		t.Errorf("info.RegionName = %q, want Queensland", info.RegionName)
 	}
-	if info.Lat != "-27.4766" {
-		t.Errorf("info.Lat = %q, want -27.4766", info.Lat)
+	if info.Lat != -27.4766 {
+		t.Errorf("info.Lat = %v, want -27.4766", info.Lat)
+	}
+	if info.Lon != 153.0166 {
+		t.Errorf("info.Lon = %v, want 153.0166", info.Lon)
+	}
+	if info.Status != "success" {
+		t.Errorf("info.Status = %q, want success", info.Status)
 	}
 }
 
@@ -159,17 +165,20 @@ func TestBatchParsesResults(t *testing.T) {
 	if len(results) != 2 {
 		t.Fatalf("len(results) = %d, want 2", len(results))
 	}
-	if results[0].IP != "8.8.8.8" {
-		t.Errorf("results[0].IP = %q, want 8.8.8.8", results[0].IP)
+	if results[0].Query != "8.8.8.8" {
+		t.Errorf("results[0].Query = %q, want 8.8.8.8", results[0].Query)
 	}
 	if results[0].Country != "United States" {
 		t.Errorf("results[0].Country = %q, want United States", results[0].Country)
 	}
-	if results[1].IP != "1.1.1.1" {
-		t.Errorf("results[1].IP = %q, want 1.1.1.1", results[1].IP)
+	if results[1].Query != "1.1.1.1" {
+		t.Errorf("results[1].Query = %q, want 1.1.1.1", results[1].Query)
 	}
 	if results[1].CountryCode != "AU" {
 		t.Errorf("results[1].CountryCode = %q, want AU", results[1].CountryCode)
+	}
+	if results[0].RegionName != "Virginia" {
+		t.Errorf("results[0].RegionName = %q, want Virginia", results[0].RegionName)
 	}
 }
 
@@ -208,11 +217,14 @@ func TestBatchHandlesFailEntry(t *testing.T) {
 		t.Fatalf("len(results) = %d, want 2", len(results))
 	}
 	// a failed entry still carries the queried IP and has empty geolocation fields
-	if results[1].IP != "192.168.1.1" {
-		t.Errorf("results[1].IP = %q, want 192.168.1.1", results[1].IP)
+	if results[1].Query != "192.168.1.1" {
+		t.Errorf("results[1].Query = %q, want 192.168.1.1", results[1].Query)
 	}
 	if results[1].Country != "" {
 		t.Errorf("results[1].Country = %q, want empty for failed lookup", results[1].Country)
+	}
+	if results[1].Status != "fail" {
+		t.Errorf("results[1].Status = %q, want fail", results[1].Status)
 	}
 }
 
